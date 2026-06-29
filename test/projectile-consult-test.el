@@ -27,13 +27,11 @@
 ;;; Code:
 
 (require 'projectile-test-helpers)
+(require 'projectile-consult)
 
 (defvar consult-available
   (ignore-errors (require 'consult nil t))
   "Non-nil when `consult' could be loaded.")
-
-(when consult-available
-  (require 'projectile-consult))
 
 (describe "projectile-consult--file-command"
   (it "wraps the indexing command in a shell with a NUL->newline translation"

@@ -49,7 +49,11 @@
 ;;; Code:
 
 (require 'projectile)
-(require 'consult)
+
+;; Don't load consult yet, so this byte-compiles if it is not available.
+(declare-function consult--read "consult")
+(declare-function consult--async-map "consult")
+(declare-function consult--process-collection "consult")
 
 (defvar projectile-consult-find-file-history nil
   "Minibuffer history for `projectile-consult-find-file'.")
@@ -82,6 +86,7 @@ The candidate list is produced by Projectile's own indexing command (see
 indexing configuration, and it streams into the minibuffer as the command
 runs instead of blocking until the whole project is indexed."
   (interactive)
+  (require 'consult)
   (let* ((producer (projectile-project-files-producer))
          (root (plist-get producer :directory))
          (command (plist-get producer :command)))
