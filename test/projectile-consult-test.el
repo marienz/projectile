@@ -28,15 +28,16 @@
 
 (require 'projectile-test-helpers)
 
-(defvar projectile-consult-available
-  ;; On Emacs < 29.1 Consult cannot be installed (it requires 29.1), so the
-  ;; `require' may signal rather than just return nil; swallow that too.
-  (ignore-errors (require 'projectile-consult nil t))
-  "Non-nil when `projectile-consult' (and thus Consult) could be loaded.")
+(defvar consult-available
+  (ignore-errors (require 'consult nil t))
+  "Non-nil when `consult' could be loaded.")
+
+(when consult-available
+  (require 'projectile-consult))
 
 (describe "projectile-consult--file-command"
   (it "wraps the indexing command in a shell with a NUL->newline translation"
-    (assume projectile-consult-available "consult is not available")
+    (assume consult-available "consult is not available")
     (let ((cmd (projectile-consult--file-command "git ls-files -z")))
       (expect (car cmd) :to-equal shell-file-name)
       (expect (nth 1 cmd) :to-equal shell-command-switch)
@@ -44,7 +45,7 @@
 
 (describe "projectile-consult--builder"
   (it "returns the same command regardless of the typed input"
-    (assume projectile-consult-available "consult is not available")
+    (assume consult-available "consult is not available")
     (let ((builder (projectile-consult--builder "git ls-files -z")))
       (expect (funcall builder "foo") :to-equal (funcall builder "bar"))
       (expect (nth 2 (funcall builder "anything"))
@@ -52,7 +53,7 @@
 
 (describe "projectile-consult find-file pipeline"
   (it "produces a Consult async pipeline that Consult accepts"
-    (assume projectile-consult-available "consult is not available")
+    (assume consult-available "consult is not available")
     ;; Exercising the real `consult--process-collection' confirms the keyword
     ;; arguments we pass are accepted by the installed Consult version.
     (expect (functionp
@@ -63,7 +64,7 @@
             :to-be-truthy))
 
   (it "lists the project's files through the wrapped command (real git repo)"
-    (assume projectile-consult-available "consult is not available")
+    (assume consult-available "consult is not available")
     (projectile-test-with-sandbox
      (projectile-test-with-files
       ("project/" "project/src/" "project/a.el" "project/src/b.el")
@@ -83,7 +84,7 @@
           (expect output :not :to-match "\0"))))))
 
   (it "errors when external-command indexing is disabled"
-    (assume projectile-consult-available "consult is not available")
+    (assume consult-available "consult is not available")
     (spy-on 'projectile-project-files-producer
             :and-return-value '(:directory "/proj/" :vcs none :command nil :separator "\0"))
     (expect (projectile-consult-find-file) :to-throw 'user-error)))
